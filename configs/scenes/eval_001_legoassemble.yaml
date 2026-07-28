@@ -1,0 +1,63 @@
+scene:
+  name: eval/001_legoassemble
+  num_humans: 3
+  train_views: [0, 1, 2, 3]
+  eval_views: [4, 5, 6, 7]
+  text_prompt: person
+
+paths:
+  data_root: data
+  work_root: work
+  output_root: outputs
+  third_party_root: third_party
+  checkpoint_root: checkpoints
+
+runtime:
+  gpus: "0"
+  single_gpu: 0
+  env_main: studiorecon
+  env_sam3: sam3
+  env_gen3c: cosmos-predict1
+  env_difix: difix
+  env_comotion: comotion
+  env_sam: sam
+
+checkpoints:
+  nlf: checkpoints/nlf_l_multi_0.3.2.torchscript
+  smpl: checkpoints/smpl/SMPL_NEUTRAL.pkl
+  sam: checkpoints/sam/sam_vit_h_4b8939.pth
+
+training:
+  experiment: exp001
+  background_iterations: 7000
+  human_iterations: 5000
+
+gen3c_refinement:
+  enabled: true
+  model_name: nvidia/difix_ref
+  timestep: 100
+  postprocess: unsharp_mild
+
+dense_background:
+  sample_stride: 12
+  batch_size: 8
+  mask_dilation: 21
+  max_points_per_view: 8000
+  voxel_size: 0.008
+  max_total_points: 500000
+
+human_gaussian:
+  smpl_refinement_enabled: true
+  smpl_refinement_start: 100
+  smpl_refinement_stop: 0
+  smpl_refine_translation: true
+  smpl_refine_pose: true
+  smpl_translation_control_interval: 8
+  smpl_pose_control_interval: 24
+  smpl_translation_lr: 0.00010
+  smpl_pose_lr: 0.00003
+  smpl_max_translation_delta: 0.12
+  smpl_max_pose_delta: 0.25
+  smpl_prior_weight: 1.0
+  smpl_smooth_weight: 0.25
+  smpl_acceleration_weight: 80.0

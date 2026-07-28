@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "studiorecon"
+version = "0.1.0"
+description = "StudioRecon clean research release"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  # chamfer_distance is not on PyPI and builds a CUDA extension, so it is
+  # installed explicitly after torch; see docs/INSTALL.md.
+  "controlnet-aux",
+  "joblib",
+  "lpips",
+  "matplotlib",
+  "numpy",
+  "opencv-python",
+  # open3d < 0.18 segfaults converting numpy 2 arrays, which the depth-alignment
+  # visualization does.
+  "open3d>=0.19",
+  "pandas",
+  "pillow",
+  "plyfile",
+  # Pinned: pycolmap 4.x removed the `id=` keyword from the Image constructor
+  # used by the COLMAP export, and the released results were produced with 3.10.
+  "pycolmap==3.10.0",
+  "pyyaml",
+  "scipy",
+  "torch",
+  "torchmetrics",
+  "torchvision",
+  "tqdm",
+  "trimesh",
+  "tyro",
+  "utils3d",
+  "wandb",
+]
+
+[project.scripts]
+studiorecon = "studiorecon.cli.main:main"
+
+[tool.setuptools.packages.find]
+include = ["studiorecon*"]
+
+[tool.setuptools.package-data]
+"studiorecon.utils" = ["_colors.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
