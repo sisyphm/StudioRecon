@@ -1,36 +1,62 @@
+<div align="center">
+
 # StudioRecon
 
-Official implementation of **4D Human-Scene Reconstruction from Low-Overlap
-Captures** (SIGGRAPH Conference Papers '26).
+### 4D Human-Scene Reconstruction from Low-Overlap Captures
 
-Minhyuk Hwang\*, Sangmin Kim\*, Seunguk Do, Daneul Kim, Jaesik Park
-&nbsp;·&nbsp; Seoul National University &nbsp;·&nbsp; \*equal contribution
+**SIGGRAPH Conference Papers '26**
 
-[Project page](https://sisyphm.github.io/studiorecon-page/)
-&nbsp;·&nbsp; [DOI](https://doi.org/10.1145/3799902.3811165)
+[Minhyuk Hwang](https://github.com/sisyphm)\* &nbsp;·&nbsp; Sangmin Kim\* &nbsp;·&nbsp; Seunguk Do &nbsp;·&nbsp; Daneul Kim &nbsp;·&nbsp; Jaesik Park
 
-StudioRecon reconstructs 4D human scenes from sparse, low-overlap cameras by
-decoupling background and humans: background supervision is densified with a
-camera-controlled video diffusion model, deformable Gaussian humans are
-initialized from cross-view identity association and triangulated multi-view
-keypoint fitting, and a recursive enhancement module harmonizes the composed
-output.
+Seoul National University &nbsp;·&nbsp; \*equal contribution
 
-Public usage is shell-script first; the scripts call small Python CLI modules
-under `studiorecon`.
+[![Project Page](https://img.shields.io/badge/Project-Page-1a73e8)](https://sisyphm.github.io/studiorecon-page/)
+[![Paper](https://img.shields.io/badge/DOI-10.1145%2F3799902.3811165-b31b1b)](https://doi.org/10.1145/3799902.3811165)
+[![License](https://img.shields.io/badge/License-Non--Commercial-green)](LICENSE.md)
 
-## Core Batch Pipeline
+<img src="assets/teaser.png" width="95%">
 
-1. Sparse-to-dense view synthesis: human masks, Pi3 cameras/depth, GEN3C views, and reference-guided GEN3C refinement.
-2. Multi-view human pose estimation: CoMotion, DWPose, SAM masks, and identity association.
-3. Multi-view SMPL fitting: NLF-backed fitting with Pi3 scale handling.
-4. SMPL mask refinement: bounded pose/shape correction plus conservative visible-mask support.
-5. Dense background initialization: GEN3C-depth point fusion into the background initializer.
-6. Decoupled Gaussian reconstruction: densified background Gaussians with refined generated-view supervision plus real input-view supervision, followed by dynamic human Gaussians.
-7. Trajectory rendering and enhancement: render the trained scene along a camera trajectory, then refine it with DiFiX against the raw training-view frames (see [Rendering](#rendering)).
+</div>
+
+Given as few as **four sparse, low-overlap videos**, StudioRecon reconstructs
+decoupled Gaussians for the background and each human, renders them from
+arbitrary novel viewpoints, and refines the composed output with a recursive
+enhancement module.
+
+## How It Works
+
+Backgrounds and humans benefit from different priors, so they are reconstructed
+separately. A camera-controlled video diffusion model densifies background
+supervision from the sparse inputs, while a parametric body model constrains the
+humans; the composed render is then harmonized for temporal consistency.
+
+<div align="center">
+<img src="assets/pipeline.png" width="100%">
+</div>
+
+| Stage | What happens |
+| --- | --- |
+| **1. Sparse-to-dense view synthesis** | SAM3 masks, Pi3 cameras/depth, and hundreds of GEN3C novel views with reference-guided refinement |
+| **2. Multi-view human pose estimation** | CoMotion, DWPose, per-person SAM masks, and cross-view identity association |
+| **3. Multi-view SMPL fitting** | NLF-backed 3D fitting, then bounded mask refinement |
+| **4. Decoupled Gaussian reconstruction** | Background Gaussians from generated views, then dynamic human Gaussians |
+| **5. Recursive enhancement** | Single-step diffusion with motion-adaptive consistency injection |
 
 Rendering uses the paper's DiFiX enhancement setting by default: timestep 180,
 input-injection alpha 0.5, and three-frame temporal input injection.
+
+## Setup
+
+```bash
+git clone --recursive https://github.com/sisyphm/StudioRecon.git
+cd StudioRecon
+bash scripts/bootstrap_third_party.sh
+```
+
+Then follow [`docs/INSTALL.md`](docs/INSTALL.md) for the environments and
+[`docs/CHECKPOINTS.md`](docs/CHECKPOINTS.md) for model weights. Stages run in
+separate conda environments because the upstream projects pin incompatible
+Torch/CUDA versions.
 
 ## Quick Start
 
@@ -108,8 +134,16 @@ Videos are written to `outputs/<scene>/<experiment>_human/render/`, with
 `<trajectory>_<iteration>.mp4` alongside `<trajectory>_<iteration>_enhanced.mp4`.
 The latest trained iteration is used unless `--iteration` says otherwise.
 
-See `docs/ARCHITECTURE.md` for package boundaries, `docs/DATASETS.md` for scene
-preparation, and `docs/CHECKPOINTS.md` for model weights.
+## Documentation
+
+| | |
+| --- | --- |
+| [`docs/INSTALL.md`](docs/INSTALL.md) | Environments, with the version pins each stage needs |
+| [`docs/CHECKPOINTS.md`](docs/CHECKPOINTS.md) | Model weights and how to obtain them |
+| [`docs/DATASETS.md`](docs/DATASETS.md) | Preparing EgoHumans, Harmony4D, Mobile Stage, SelfCap |
+| [`docs/DATA_LAYOUT.md`](docs/DATA_LAYOUT.md) | Directory contract for inputs and outputs |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Package boundaries |
+| [`docs/THIRD_PARTY.md`](docs/THIRD_PARTY.md) | Upstream components and licenses |
 
 Ablations, application scripts, and experiment helpers are intentionally not
 part of this release.
@@ -129,7 +163,7 @@ part of this release.
 
 ## License
 
-Released for non-commercial research and evaluation use; see `LICENSE.md`.
+Released for non-commercial research and evaluation use; see [`LICENSE.md`](LICENSE.md).
 Third-party components, model checkpoints, and datasets keep their own licenses
 and are not redistributed here — see `docs/THIRD_PARTY.md`,
 `docs/CHECKPOINTS.md`, and `docs/DATASETS.md`.
