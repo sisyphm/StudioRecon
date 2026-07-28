@@ -10,8 +10,9 @@
 
 Seoul National University &nbsp;·&nbsp; \*equal contribution
 
+[![arXiv](https://img.shields.io/badge/arXiv-2607.09125-b31b1b)](https://arxiv.org/abs/2607.09125)
 [![Project Page](https://img.shields.io/badge/Project-Page-1a73e8)](https://sisyphm.github.io/studiorecon-page/)
-[![Paper](https://img.shields.io/badge/DOI-10.1145%2F3799902.3811165-b31b1b)](https://doi.org/10.1145/3799902.3811165)
+[![DOI](https://img.shields.io/badge/DOI-10.1145%2F3799902.3811165-fbbc04)](https://doi.org/10.1145/3799902.3811165)
 [![License](https://img.shields.io/badge/License-Non--Commercial-green)](LICENSE.md)
 
 <img src="assets/teaser.png" width="95%">
@@ -158,6 +159,8 @@ part of this release.
   booktitle = {SIGGRAPH Conference Papers '26},
   year      = {2026},
   doi       = {10.1145/3799902.3811165},
+  eprint    = {2607.09125},
+  archivePrefix = {arXiv},
 }
 ```
 
